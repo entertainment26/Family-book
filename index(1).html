@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff0f5">
+<title>আমাদের পরিবার</title>
+<style>
+:root{--pink:#d95f88;--deep:#8e3f61;--cream:#fffaf7;--ink:#553746}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#fff 0,#ffeaf1 55%,#f9dce7 100%);font-family:system-ui,"Noto Sans Bengali",sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden}
+header{text-align:center;padding:24px 12px 10px}
+header h1{margin:0;color:var(--deep);font-size:clamp(28px,7vw,42px)}
+header p{margin:8px 0;color:#9a6479}
+.book-wrap{width:min(94vw,760px);margin:10px auto 28px;perspective:1400px}
+.book{position:relative;min-height:650px;background:var(--cream);border:1px solid #f1c8d7;border-radius:22px;box-shadow:0 18px 45px #9e526522;overflow:hidden}
+.cover{min-height:650px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:linear-gradient(145deg,#fff9fb,#ffe2ec)}
+.cover .ornament{font-size:58px;margin-bottom:14px}
+.cover h2{font-size:clamp(34px,8vw,54px);color:var(--deep);margin:8px}
+.cover p{font-size:18px;line-height:1.9;max-width:480px}
+.page{display:none;padding:24px 22px 20px;min-height:650px;animation:appear .45s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+.page h2{text-align:center;color:var(--deep);font-size:clamp(25px,6vw,34px);margin:0 0 7px}
+.page .sub{text-align:center;color:#b17a91;margin:0 0 20px}
+.memories{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.memory{background:white;border:1px solid #f2d5df;border-radius:16px;padding:10px;box-shadow:0 5px 16px #8e3f6110}
+.photo{height:190px;border-radius:11px;background:linear-gradient(135deg,#fce5ed,#fff4f7);display:flex;align-items:center;justify-content:center;text-align:center;color:#a66b82;overflow:hidden;border:1px dashed #dca9bd;position:relative}
+.photo input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.photo img{width:100%;height:100%;object-fit:cover;display:none}
+.photo .hint{padding:12px;font-size:14px}
+.memory h3{font-size:19px;color:var(--deep);margin:12px 4px 6px}
+.memory p{font-size:15px;line-height:1.85;margin:0 4px 7px}
+.controls{display:flex;justify-content:center;align-items:center;gap:14px;padding:16px;flex-wrap:wrap}
+button{border:0;background:var(--pink);color:white;padding:12px 22px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 5px 14px #d95f8833}
+button:disabled{opacity:.35;cursor:not-allowed}
+#counter{color:var(--deep);font-weight:700;min-width:75px;text-align:center}
+.footer{text-align:center;color:#a9798c;font-size:13px;padding:0 12px 18px}
+.petal{position:fixed;top:-35px;z-index:20;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}
+@media(max-width:560px){.book{min-height:720px}.cover,.page{min-height:720px}.page{padding:20px 13px}.memories{grid-template-columns:1fr;gap:12px}.photo{height:180px}.memory p{font-size:14px}.memory h3{font-size:18px}}
+</style>
+</head>
+<body>
+<header><h1>আমাদের পরিবার</h1><p>ভালোবাসা, স্মৃতি আর একসাথে পথচলার গল্প</p></header>
+<div class="book-wrap">
+ <main class="book" id="book">
+  <section class="cover" id="cover">
+   <div class="ornament">🌸 💗 🌸</div>
+   <h2>আমাদের পরিবার</h2>
+   <p>কিছু ছবি, কিছু গল্প, আর অসংখ্য ভালোবাসার মুহূর্ত নিয়ে সাজানো আমাদের ছোট্ট স্মৃতির বই।</p>
+   <button onclick="startBook()">বইটি খুলুন</button>
+  </section>
+  <div id="pages"></div>
+ </main>
+ <nav class="controls">
+  <button id="prev" onclick="move(-1)" disabled>❮ আগের পাতা</button>
+  <span id="counter">কভার</span>
+  <button id="next" onclick="move(1)" disabled>পরের পাতা ❯</button>
+ </nav>
+ <div class="footer">ছবিগুলো GitHub রিপোজিটরির ফাইল থেকে স্বয়ংক্রিয়ভাবে দেখাবে</div>
+</div>
+<script>
+const stories = [
+["আমাদের শুরুর গল্প",[
+["যেখান থেকে শুরু","প্রতিটি সুন্দর গল্পের শুরু হয় একটি ছোট্ট মুহূর্ত থেকে। আমাদের গল্পটিও তেমনই। দুটি মানুষ, কিছু স্বপ্ন আর একসাথে পথ চলার ইচ্ছা নিয়ে শুরু হয়েছিল আমাদের নতুন জীবন। সেই শুরুর দিনগুলো আজও হৃদয়ের খুব কাছের।"],
+["নতুন একটি পৃথিবী","সময় গড়িয়েছে, জীবনে এসেছে নতুন নতুন অধ্যায়। সুখ-দুঃখ, হাসি-কান্না সবকিছু মিলিয়ে তৈরি হয়েছে আমাদের নিজেদের একটি পৃথিবী। যেখানে ভালোবাসা আছে, মায়া আছে, আর আছে একে অপরকে আগলে রাখার প্রতিশ্রুতি।"]]],
+["হাসিতে ভরা দিন",[
+["প্রাণখোলা হাসি","একসাথে থাকলে সাধারণ মুহূর্তও অসাধারণ হয়ে ওঠে। কখনো ছোট্ট কোনো মজা, কখনো দুষ্টুমি, আবার কখনো অকারণেই হাসিতে ভরে ওঠে চারপাশ। এই হাসিগুলোই আমাদের জীবনের সবচেয়ে সুন্দর সম্পদ।"],
+["আনন্দের মুহূর্ত","জীবনে কত ব্যস্ততা, কত চিন্তা আসে। কিন্তু পরিবারের মানুষের মুখে হাসি দেখলে সব ক্লান্তি যেন দূর হয়ে যায়। আমরা চাই, আমাদের জীবনের প্রতিটি দিন এমন আনন্দ আর হাসিতে ভরে থাকুক।"]]],
+["একসাথে ঘুরে বেড়ানো",[
+["আমাদের ভ্রমণ","পরিবারের সাথে বেরিয়ে পড়লে পরিচিত পৃথিবীও নতুন লাগে। পথের দৃশ্য, একসাথে থাকা আর ছোট্ট ছোট্ট আবিষ্কার—সব মিলিয়ে তৈরি হয় মধুর স্মৃতি।"],
+["পথের স্মৃতি","গন্তব্যে পৌঁছানোর চেয়েও সুন্দর ছিল একসাথে পথ চলা। গল্প, হাসি আর একে অপরের সঙ্গ—এই পথের স্মৃতিই বারবার ফিরে দেখতে ইচ্ছে করে।"]]],
+["উৎসবের রঙ",[
+["উৎসবের আনন্দ","উৎসবের দিনে ঘর ভরে ওঠে আলো, রঙ আর আনন্দে। আপন মানুষগুলো পাশে থাকলে ছোট্ট আয়োজনও হয়ে ওঠে জীবনের সবচেয়ে সুন্দর অনুষ্ঠান।"],
+["সাজানো মুহূর্ত","একসাথে সাজা, পছন্দের খাবার ভাগ করে নেওয়া আর ছবি তোলা—উৎসবের এই ছোট্ট আয়োজনগুলোই পরে অমূল্য স্মৃতি হয়ে হৃদয়ে থেকে যায়।"]]],
+["ছোট ছোট আনন্দ",[
+["একসাথে সময়","সব আনন্দের জন্য বিশেষ দিনের দরকার হয় না। এক টেবিলে বসে খাওয়া, গল্প করা আর দিনের শেষে একসাথে থাকা—এতেই ঘর পূর্ণ হয়ে ওঠে।"],
+["মিষ্টি অভ্যাস","প্রতিটি পরিবারের থাকে কিছু আপন অভ্যাস—একসাথে চা খাওয়া, গল্পে মেতে ওঠা কিংবা একে অপরের খোঁজ নেওয়া। এই ছোট্ট রীতিগুলোই আমাদের আপন করে রাখে।"]]],
+["আমাদের সন্তান",[
+["আমাদের ছোট্ট সুখ","তুমি আমাদের জীবনের এমন এক উপহার, যার আগমনে পৃথিবীটা আরও সুন্দর হয়ে উঠেছে। তোমার ছোট্ট হাসি, মিষ্টি কথা আর নিষ্পাপ চোখের দিকে তাকালে মনে হয়, জীবনের সবচেয়ে বড় আনন্দ আমাদের কাছেই রয়েছে।"],
+["স্মৃতির পাতায় তুমি","তোমার প্রতিটি নতুন শেখা, প্রতিটি ছোট্ট অর্জন আমাদের কাছে অনেক বড় আনন্দ। আমরা চাই তুমি ভালো মানুষ হয়ে বড় হও, তোমার জীবন সুন্দর হোক। তোমার প্রতিটি পদক্ষেপে আমাদের ভালোবাসা ও দোয়া থাকবে।"]]],
+["মনে রাখার মতো দিন",[
+["স্মরণীয় দিন","জীবনে কিছু দিন ক্যালেন্ডারের তারিখের চেয়েও অনেক বড় হয়ে থাকে। সেই দিনগুলো আমাদের মনে করিয়ে দেয়—একসাথে থাকলে কঠিন পথও সুন্দর হয়ে ওঠে।"],
+["সেই অনুভূতি","কিছু মুহূর্ত ছবি হয়ে থাকে, কিছু মুহূর্ত অনুভূতি হয়ে। সময় যতই পেরিয়ে যাক, সেই আনন্দ আর আপনজনের ভালোবাসা মনে একইভাবে উজ্জ্বল থাকে।"]]],
+["আমাদের ভালোবাসা",[
+["ভালোবাসার বন্ধন","ভালোবাসা শুধু বড় কোনো কথায় নয়—খোঁজ নেওয়া, অপেক্ষা করা, যত্ন করা আর মন খারাপের দিনে পাশে থাকার মধ্যেই তার সবচেয়ে সুন্দর প্রকাশ।"],
+["হৃদয়ের ঠিকানা","দিন শেষে আমাদের সবচেয়ে নিরাপদ আশ্রয় একে অপরের সঙ্গ। ভুল বোঝাবুঝি পেরিয়ে হাতটা ধরে রাখার নামই ভালোবাসা, আর সেই ভালোবাসাতেই আমাদের ঘর।"]]],
+["আমরা ৩ জন",[
+["আমাদের ছোট্ট পরিবার","আমরা তিনজন—তিন রকম হাসি, তিন রকম স্বপ্ন, তবু হৃদয়ের বন্ধন এক। আমাদের ছোট্ট পৃথিবী পূর্ণ হয় একসাথে থাকা আর একে অপরকে ভালোবাসায়।"],
+["তিনজনের স্মৃতি","কখনো একসাথে হাসি, কখনো একে অপরকে জড়িয়ে ধরি, আবার কখনো নীরবে পাশে থাকি। এই তিনজনের গল্পটাই আমাদের জীবনের সবচেয়ে আপন গল্প।"]]],
+["আমাদের গল্প চিরদিন",[
+["স্মৃতির শেষ পাতা","এই বইয়ের পাতায় পাতায় জমা থাকল আমাদের হাসি, আনন্দ, ভালোবাসা আর একসাথে কাটানো অসংখ্য মুহূর্ত। হয়তো সময়ের সঙ্গে ছবিগুলো পুরোনো হবে, কিন্তু ছবির ভেতরের অনুভূতিগুলো কখনো পুরোনো হবে না।"],
+["গল্পের নতুন শুরু","আজ এই বইয়ের শেষ পাতা, কিন্তু আমাদের পরিবারের গল্পের শেষ নয়। সামনে আরও অনেক দিন, আরও অনেক স্বপ্ন, আরও অনেক ছবি আর অনেক সুন্দর মুহূর্ত অপেক্ষা করছে। আমরা তিনজন যেন সারাজীবন একে অপরের পাশে থাকতে পারি। এটাই আমাদের সবচেয়ে সুন্দর চাওয়া।"]]]
+];
+let current=0;
+const imageNames = {
+  1:["page1-1.jpg","page1-2.jpg"],
+  2:["page2-1.jpg","page2-2.jpg"],
+  3:["page3-1.jpg","page3-2.jpg"],
+  4:["page4-1.png","page4-2.jpg"],
+  5:["page5-1.jpg","page5-2.jpg"],
+  6:["page6-1.jpg","page6-2.png"],
+  7:["page7-1.jpg","page7-2.jpg"],
+  8:["page8-1.jpg","page8-2.jpg"],
+  9:["page9-1.jpg","page9-2.jpg"],
+  10:["page10-1.jpg","page10-2.jpg"]
+};
+const pages=document.getElementById('pages');
+stories.forEach((s,i)=>{
+ const section=document.createElement('section'); section.className='page'; section.id='page'+(i+1);
+ section.innerHTML=`<h2>${s[0]}</h2><p class="sub">স্মৃতির খাতায় ${i+1} নম্বর পাতা</p><div class="memories">`+
+ s[1].map((m,j)=>{const file=imageNames[i+1][j];return `<article class="memory"><div class="photo"><img src="${file}" alt="${m[0]}" onerror="this.style.display='none';this.parentElement.textContent='ছবি পাওয়া যায়নি: ${file}'"></div><h3>${m[0]}</h3><p>${m[1]}</p></article>`}).join('')+
+ `</div>`; pages.appendChild(section);
+});
+function startBook(){document.getElementById('cover').style.display='none';current=1;show();flowers()}
+function move(n){current=Math.max(0,Math.min(10,current+n));show();flowers()}
+function show(){document.getElementById('cover').style.display=current===0?'flex':'none';document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('active',current===i+1));document.getElementById('counter').textContent=current===0?'কভার':`পৃষ্ঠা ${current} / ১০`;document.getElementById('prev').disabled=current===0;document.getElementById('next').disabled=current===10;if(current===0)document.getElementById('next').disabled=true;}
+function flowers(){const chars=['🌸','🌷','💗','🌼','💕'];for(let i=0;i<22;i++){const el=document.createElement('span');el.className='petal';el.textContent=chars[Math.floor(Math.random()*chars.length)];el.style.left=Math.random()*100+'vw';el.style.animationDuration=(3+Math.random()*3)+'s';el.style.fontSize=(16+Math.random()*18)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),6500)}}
+let touchX=0;document.getElementById('book').addEventListener('touchstart',e=>touchX=e.changedTouches[0].screenX,{passive:true});document.getElementById('book').addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-touchX;if(Math.abs(dx)>65){if(current===0&&dx<0)startBook();else move(dx<0?1:-1)}},{passive:true});
+</script>
+</body>
+</html>
